@@ -1,0 +1,95 @@
+{
+  "experiments": [
+    {
+      "id": "ganga-varanasi-2018-01-31",
+      "name": "River Ganga",
+      "place": "Varanasi",
+      "state": "Uttar Pradesh",
+      "type": "river",
+      "kind": "survey",
+      "date": "2018-01-31",
+      "file": "data/GNGA_VRNS_20180131_Consolidated.csv",
+      "source": "measured",
+      "provider": "Thoreau / University of Chicago",
+      "note": "Boat survey, one reading every 10 s with GPS (two runs)."
+    },
+    {
+      "id": "dal-lake-srinagar",
+      "name": "Dal Lake",
+      "place": "Srinagar",
+      "state": "Jammu & Kashmir",
+      "type": "lake",
+      "kind": "stations",
+      "date": "Jan 2018 – Nov 2021",
+      "file": "data/dal-lake-srinagar.csv",
+      "source": "measured",
+      "provider": "CPCB NWMP via National Water Data Portal",
+      "note": "12 fixed monitoring stations, monthly lab samples (31 months)."
+    },
+    {
+      "id": "wular-lake",
+      "name": "Wular Lake",
+      "place": "Bandipora",
+      "state": "Jammu & Kashmir",
+      "type": "lake",
+      "kind": "stations",
+      "date": "Jan 2018 – Nov 2021",
+      "file": "data/wular-lake.csv",
+      "source": "measured",
+      "provider": "CPCB NWMP via National Water Data Portal",
+      "note": "8 fixed monitoring stations, monthly lab samples (24 months)."
+    },
+    {
+      "id": "loktak-lake",
+      "name": "Loktak Lake",
+      "place": "Bishnupur",
+      "state": "Manipur",
+      "type": "lake",
+      "kind": "stations",
+      "date": "Jan 2018 – Dec 2021",
+      "file": "data/loktak-lake.csv",
+      "source": "measured",
+      "provider": "CPCB NWMP via National Water Data Portal",
+      "note": "4 fixed monitoring stations, monthly lab samples (40 months)."
+    },
+    {
+      "id": "upper-lake-bhopal",
+      "name": "Upper Lake (Bhojtal)",
+      "place": "Bhopal",
+      "state": "Madhya Pradesh",
+      "type": "lake",
+      "kind": "stations",
+      "date": "Jan 2018 – Dec 2021",
+      "file": "data/upper-lake-bhopal.csv",
+      "source": "measured",
+      "provider": "CPCB NWMP via National Water Data Portal",
+      "note": "4 fixed monitoring stations, monthly lab samples (36 months)."
+    },
+    {
+      "id": "sabarmati-river",
+      "name": "River Sabarmati",
+      "place": "Gandhinagar–Ahmedabad",
+      "state": "Gujarat",
+      "type": "river",
+      "kind": "stations",
+      "date": "Jan 2018 – Sep 2021",
+      "file": "data/sabarmati-river.csv",
+      "source": "measured",
+      "provider": "CPCB NWMP via National Water Data Portal",
+      "note": "11 fixed monitoring stations, monthly lab samples (38 months)."
+    },
+    {
+      "id": "hindon-river",
+      "name": "River Hindon",
+      "place": "Saharanpur–Noida",
+      "state": "Uttar Pradesh",
+      "type": "river",
+      "kind": "stations",
+      "date": "Jan 2018 – Dec 2021",
+      "file": "data/hindon-river.csv",
+      "source": "measured",
+      "provider": "CPCB NWMP via National Water Data Portal",
+      "note": "13 fixed monitoring stations, monthly lab samples (28 months)."
+    }
+  ]
+}
