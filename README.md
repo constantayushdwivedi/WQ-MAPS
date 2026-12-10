@@ -13,6 +13,7 @@ browser.
 
 | Water body | Where | Kind | Source |
 |---|---|---|---|
+| N-Choe → Ghaggar | Mohali–Patiala, Punjab | 18 sampling sites, 20–21 May 2026, 22 parameters (sonde averages + lab) | your lab survey (pre-monsoon) |
 | River Ganga | Varanasi, UP | boat survey, 31 Jan 2018, 2 runs, 1,795 readings | Thoreau / University of Chicago |
 | Dal Lake | Srinagar, J&K | 12 stations, 31 months | CPCB NWMP via NWDP |
 | Wular Lake | Bandipora, J&K | 8 stations, 24 months | CPCB NWMP via NWDP |
@@ -40,6 +41,45 @@ python3 tools/build_cpcb_data.py /path/to/raw/nwdp_cpcb   # rebuild data/
 python3 tools/embed_builtin.py                            # refresh the built-in copy
 ```
 
+**Your survey** (N-Choe → Ghaggar): imported from the Summary sheet of
+`Premonsoon_20-21_May2026_NChoe_to_Ghaggar.xlsx` with `tools/import_lab_xlsx.py`
+("Average" columns kept, "SD" dropped, 0 read as not measured, so S1 is left out).
+S4 Jagatpura drain, S8 Banur drain and S10 an unnamed stream are side drains.
+
+```bash
+python3 tools/import_lab_xlsx.py WORKBOOK.xlsx --id my-survey-2026-06 --name "N-Choe → Ghaggar" \
+    --place "Mohali–Patiala" --state Punjab --type river --first
+python3 tools/embed_builtin.py
+```
+
+The page's **Open files…** reads the same workbook layout in the browser (.xlsx),
+so a new survey can be viewed without rebuilding the site.
+
+## Keeping predictions off land
+
+With **Clip to water** on (default), the visitor's browser fetches water areas
+(`natural=water`, `waterway=riverbank`) and river lines (`waterway=river|canal|
+stream|drain|ditch`) for the survey area from OpenStreetMap (Overpass API) and
+predicts only inside them. River lines count as water within half their `width`
+tag (defaults: river 40 m, canal 15 m, drain 10 m, stream 8 m) plus 8 m.
+
+* Boat surveys and lakes: grid cells outside the water outline are dropped.
+* River sites far apart (station records, your N-Choe survey): predictions are
+  made along the river's own line between the sites, not as a filled area. If no
+  river line is found, along straight lines between sites (side drains, i.e.
+  sources with a single site, are left off that path).
+* Offline, or OpenStreetMap unreachable: not clipped, and the panel says so.
+  **Load water boundary (GeoJSON)** uses your own outline instead (polygons for
+  water, lines for channels), e.g. digitised in QGIS.
+
+## Shapefile export
+
+**Shapefile (.zip)** in Interpolation settings downloads the current prediction:
+grid cells as polygons (boat surveys, lakes) or line segments along the channel
+(river sites), with fields `MEAN`, `STD` (1σ), `PARAM`, `UNIT`, `SURVEY`, in WGS 84
+(EPSG:4326, `.prj` included). Checked to open in GDAL/QGIS. **Grid as CSV** gives
+the same points as lat, lon, mean, std.
+
 ## How the page treats the two kinds
 
 | | Boat survey | Station records |
@@ -48,21 +88,22 @@ python3 tools/embed_builtin.py                            # refresh the built-in
 | Dots | small, along the track | large, one per station, named |
 | Colour scale | 2nd–98th percentile of the run | 2nd–98th percentile of the whole record, so months compare |
 | Chart | value along the track | value over time, one line per station + median |
-| Interpolate | yes (river: along track) | lakes with ≥ 4 stations only, marked as a rough sketch; not for rivers |
+| Interpolate | yes (river: along track, clipped to water) | ≥ 4 sites; lakes: clipped area; rivers: along the channel |
 
 "Across water bodies" compares each water body's range and median for the chosen
 parameter (log scale when values span > 30×).
 
 ## Deploy
 
-Any static host: GitHub Pages (Settings → Pages → main / root), Netlify drop,
-or `python3 -m http.server` in this folder. Opening `index.html` from disk can't
-read `data/`; the page then uses a built-in copy and says so. Satellite tiles
-need internet.
+`index.html` is self-contained: all survey data is built into it, so it is the
+only file a host needs. Upload it to GitHub Pages, Netlify, or any web server, or
+open it straight from disk. Satellite tiles need internet. The footer shows the
+version (e.g. `version 2026-12-09b`) so you can confirm which copy is live.
 
 ## Adding data
 
-Drop a CSV in `data/` and list it in `data/experiments.json`:
+Put the CSV in `data/`, list it in `data/experiments.json`, then run
+`python3 tools/embed_builtin.py` to build it into `index.html`:
 
 ```json
 {"id": "godavari-rajahmundry-2017-04-19", "name": "River Godavari", "place": "Rajahmundry",
@@ -72,9 +113,8 @@ Drop a CSV in `data/` and list it in `data/experiments.json`:
 ```
 
 Accepted files: Thoreau consolidated CSVs (`Date`, `Time`, `GPS Lat.`, `GPS Long.`,
-sonde columns), station CSVs with `Experiment` and `Station` columns, any CSV with
-`time, lat, lon`, or the Pi's `wq_spool.jsonl`. **Open files…** on the page views
-a file without uploading it.
+sonde columns), station CSVs with `Experiment` and `Station` columns, or any CSV
+with `time, lat, lon`. **Open files…** on the page views a CSV without uploading it.
 
 ## The Gaussian process
 

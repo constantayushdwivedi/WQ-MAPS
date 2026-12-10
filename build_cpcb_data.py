@@ -75,9 +75,13 @@ def main():
     raw = pd.concat(frames, ignore_index=True)
     raw["Station"] = raw["Station"].str.strip().str.replace(r"\s+", " ", regex=True)
     OUT.mkdir(exist_ok=True)
+    ids = {b["id"] for b in BODIES}
     for old in OUT.glob("*.csv"):
-        if not old.name.startswith("GNGA_"):
+        if old.stem in ids:
             old.unlink()
+    man_p = OUT / "experiments.json"
+    others = [e for e in (json.loads(man_p.read_text())["experiments"] if man_p.exists() else [])
+              if e["id"] not in ids and e["id"] != "ganga-varanasi-2018-01-31"]
 
     exps = [dict(id="ganga-varanasi-2018-01-31", name="River Ganga", place="Varanasi", state="Uttar Pradesh",
                  type="river", kind="survey", date="2018-01-31", file="data/GNGA_VRNS_20180131_Consolidated.csv",
@@ -118,7 +122,9 @@ def main():
                          source="measured", provider="CPCB NWMP via National Water Data Portal",
                          note=f"{n_st} fixed monitoring stations, monthly lab samples ({len(months)} months)."))
         print(f"{b['name']:22s} {n_st:2d} stations  {len(months):3d} months  {len(out):5d} samples  cols={len(out.columns)-6}")
-    (OUT / "experiments.json").write_text(json.dumps({"experiments": exps}, indent=2, ensure_ascii=False))
+    first = [e for e in others if e.get("first")]
+    rest = [e for e in others if not e.get("first")]
+    (OUT / "experiments.json").write_text(json.dumps({"experiments": first + exps + rest}, indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":
